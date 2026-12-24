@@ -1,0 +1,136 @@
+@import "tailwindcss";
+
+@theme {
+  /* System fonts only: no webfont downloads (works fast anywhere, including China). */
+  --font-display: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", sans-serif;
+  --font-body: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", sans-serif;
+
+  --color-ink: #0b0b14;
+  --color-ink-2: #10101c;
+  --color-panel: #14141f;
+  --color-edge: #23233a;
+  /* Brighter muted text than the default zinc steps, for WCAG-friendly contrast on ink. */
+  --color-zinc-500: #a8a8b5;
+  --color-zinc-600: #9a9aa8;
+
+}
+
+:root {
+  --accent: #a855f7;
+  --accent2: #d946ef;
+}
+
+/* admin-editable primary button (uses --accent from branding) */
+.btn-primary {
+  background-color: var(--accent);
+  color: #fff;
+}
+.btn-primary:hover {
+  filter: brightness(1.08);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+html {
+  text-size-adjust: 100%;
+  scrollbar-gutter: stable;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background-color: var(--color-ink);
+  color: #e7e7f2;
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  overscroll-behavior-y: none;
+}
+
+/* Consistent, visible keyboard focus everywhere. */
+:focus-visible {
+  outline: 3px solid #67e8f9;
+  outline-offset: 2px;
+}
+
+/* Comfortable pointer targets and no double-tap zoom delay on controls. */
+button,
+input,
+select,
+textarea,
+[role="button"],
+[role="radio"] {
+  min-height: 2.75rem;
+  touch-action: manipulation;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+/* 16px form text prevents mobile browsers from zooming on focus. */
+input,
+select,
+textarea {
+  font-size: 1rem;
+}
+
+/* Skip link: hidden until keyboard focus. */
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 100;
+  transform: translateY(-300%);
+  border-radius: 0.75rem;
+  background: #f8fafc;
+  color: #111827;
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+::selection {
+  background: rgba(139, 92, 246, 0.45);
+  color: #fff;
+}
+
+/* chat scrollbar */
+.nice-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #2b2b45 transparent;
+}
+.nice-scroll::-webkit-scrollbar {
+  width: 7px;
+}
+.nice-scroll::-webkit-scrollbar-thumb {
+  background: #2b2b45;
+  border-radius: 99px;
+}
+.nice-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+

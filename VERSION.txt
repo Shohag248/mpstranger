@@ -1,0 +1,349 @@
+mpstrangers
+Version: 1.7.1
+Release date: 2026-12-22
+Package: mpstrangers-v1.7.1.zip (one polished domain release)
+
+PACKAGING RULE
+--------------
+mpstrangers is delivered as ONE polished domain zip per release:
+  mpstrangers-vX.Y.Z.zip   (full project: prebuilt dist/, source,
+                            backend, Docker + Caddy for a real domain)
+The zip contains everything needed to run the site on a real domain,
+either with Docker or with plain Node 20 behind an HTTPS proxy. Static
+host variants (Netlify, Cloudflare Pages, Render) were removed in
+v1.5.0 to keep the package lean; the two-zip rule used through v1.4.0
+is retired.
+
+WHAT IS INSIDE
+--------------
+- dist/                 Prebuilt frontend (index.html with the bundle inlined,
+                        config.js runtime settings)
+- server/               Node/WebSocket backend (server.mjs, solo-fill replies module)
+                        Local data files (data.json, chatstore.json) are NOT included,
+                        so a fresh deploy starts clean and creates its own install identity.
+- src/, public/, index.html, vite.config.ts, tsconfig.json
+                        Full frontend source
+- package.json          Version 1.7.1 (matches this zip)
+- Dockerfile, docker-compose.yml, Caddyfile, .env.example, .dockerignore
+                        Real-domain deployment (Docker + Caddy, automatic HTTPS)
+- PUBLISH.md            Real-domain publishing guide
+- README.md             Features, quick start, project layout
+
+Excludes: node_modules, .env, server/data.json, server/chatstore.json
+
+DEPLOY FROM THIS ZIP
+--------------------
+Real domain with Docker (recommended, everything on one host):
+  1. Unzip mpstrangers-v1.7.1.zip
+  2. cp .env.example .env  and edit DOMAIN + ADMIN_PASSWORD
+  3. docker compose up -d --build
+  See PUBLISH.md.
+
+Plain Node 20 host (behind an HTTPS reverse proxy):
+  npm install --production
+  npm run build
+  npm run server
+  Set PORT, DATA_DIR (a persistent folder), ADMIN_PASSWORD, and
+  PUBLIC_DOMAIN in the environment. The server serves the app, the
+  WebSocket API, and /admin from one origin.
+
+WHAT CHANGED IN 1.7.1
+---------------------
+- Clean design pass: all decorative polish removed. No gradient
+  blobs, glass/frosted panels, grain texture, floating hero bubbles,
+  orbiting radar rings, glow shadows, or entrance animations. The UI
+  is now flat and solid: one accent color for primary actions and
+  your own chat bubbles, plain bordered panels, and a simple centered
+  home hero (the stock hero artwork was removed from the package,
+  which also shrinks the page noticeably). No features changed.
+- China-friendly fonts and assets: the site downloads nothing from
+  Google (or anywhere else). Fonts are the visitor's system fonts,
+  including PingFang SC, Hiragino Sans GB, Microsoft YaHei and Noto
+  Sans SC stacks for Chinese text. There is no Google Fonts, no
+  analytics, no maps and no captcha; the only network traffic is this
+  server itself (page, API and chat socket on one origin), so the
+  site works in mainland China as long as the domain/host is
+  reachable there.
+WHAT CHANGED IN 1.7.0
+---------------------
+- Message reactions: tap the smile button on any message in a 1-on-1
+  chat (or in a group room) and pick an emoji. Both sides see the
+  reaction pills under the bubble: yours highlighted, theirs plain.
+  Reacting again with the same emoji removes it, picking a different
+  one switches it, and reactions survive refreshes and rejoins.
+- Keep in touch: tap the bookmark in the chat header to keep a
+  stranger. When two people keep each other, both get a "kept in
+  touch" confirmation, and the home screen gains a People you kept
+  list with a Chat again button that re-matches you two directly
+  when they are online (you wait on the matching screen until they
+  show up). Favorites can also be set from a group room's member
+  list, visitors can unfavorite any time, and POST /api/kept lists a
+  visitor's mutual favorites with live online status.
+- Group rooms: public rooms next to 1-on-1 chat on the home screen,
+  in a new Group rooms section (its order is editable in Customize
+  like every other section). City rooms follow the allowed areas
+  (plus Europe and Around the world) and topic rooms come from a
+  comma-separated admin list (Music, Gaming, etc. by default). Rooms
+  are persistent, so history and reactions stay when everyone leaves
+  and returns later. The admin can turn group rooms off, rename the
+  topics, and close any live room from Dashboard settings; closing a
+  room sends its members back home with a notice.
+WHAT CHANGED IN 1.6.0
+---------------------
+- Partner city in chat: the chat header now shows the stranger's city
+  or area as a location chip (with a pin icon) next to their stranger
+  number, so you always know which city your partner is chatting
+  from. Area pools show the picked area (for example Meherpur, or
+  Dhaka and other cities when those areas are enabled in /admin),
+  and the world pool shows Around the world. The small text under
+  the name is simplified to online now; typing and disconnected
+  states are unchanged, and rejoining after a refresh keeps the
+  same city chip.
+- Solo fill switch-off verified live: turning Never leave a room
+  empty off in /admin stops new solo-fill rooms immediately (a solo
+  visitor with a 1.2 second fill wait stayed searching with no fill
+  partner), and the System & services check shows the solo-fill
+  partner as turned off. Fresh installs from this zip still default
+  to solo fill on; admins can toggle it any time.
+
+WHAT CHANGED IN 1.5.0
+---------------------
+- Complete admin customization: every user-facing text is now editable
+  in /admin Customize and published live, including the browser tab
+  title and meta description, the home Start button and Chat/Dating
+  card labels and texts, the area label and hint, the home footer
+  feedback button, the maintenance, blocked and server-full notices,
+  matching headlines (with an {area} placeholder), the people-live
+  and looking-now labels, the rotating matching tips and extra dating
+  tips (one per line), cancel and feedback link labels, chat Skip
+  and typing labels, the report dialog title and text ({number}
+  placeholder), the end-of-chat card titles, texts and buttons, and
+  the website feedback dialog title, intro, placeholder, buttons,
+  thanks texts and category labels. Older saved configs gain the new
+  fields automatically with the previous wording as defaults, and
+  published copy stays em-dash free.
+- Admin System & services check: a new health section in /admin with
+  a live ok/detail verdict per service (chat server, frontend build,
+  runtime config, data storage, solo-fill partner, maintenance mode)
+  plus uptime, Node version, memory, platform, settings and chat
+  store file sizes, stored chat and message counts, profile, report,
+  feedback, ban and blocked-pair counts, matchmaking pool waiting
+  counts, and the active feature toggles. Auto-refreshes every
+  5 seconds, with a Check now button.
+- Polished single domain package: all static-host files removed
+  (Netlify, Cloudflare Pages and Render configs and guides, the
+  retired Supabase blueprint docs, and the host-only _redirects and
+  _headers files). The Node server now sends the X-Frame-Options
+  security header itself, and the page ships Open Graph tags that
+  follow the admin-edited title and description. Releases are one
+  zip again: mpstrangers-vX.Y.Z.zip.
+- Verified live: publish round-trip for the new copy fields
+  (page title, matching tips, feedback dialog texts), system
+  payload structure and service verdicts, the website feedback
+  flow, pause blocking solo fill with resume matching the waiting
+  visitor, a mixed-language reply blending Bangla words into
+  English text, the partner health label moving from none to good,
+  SPA fallback on arbitrary paths, and security headers on the
+  served page. Test data rolled back from a pre-test snapshot.
+
+WHAT CHANGED IN 1.4.0
+---------------------
+- Website feedback straight to the admin: visitors can report a bug,
+  a connection problem, slowness, or send a suggestion from the home
+  page footer, the matching screen, or the chat header. Messages land
+  in a new Website feedback inbox in /admin, separate from stranger
+  moderation reports, with a new-message count, category badges, the
+  screen each message came from, Mark reviewed and Delete actions,
+  and inclusion in portable backups. Submissions are rate limited
+  per visitor (one per 20 seconds). The dialog is a bottom sheet on
+  phones and centered on larger screens.
+- Mobile and computer optimization: the chat header wraps onto two
+  rows on phones so every action stays reachable with comfortable tap
+  targets, the chat column widens on desktop screens, the matching
+  animation scales down on small screens, and dialogs adapt to the
+  device. Base styles guarantee 44px touch targets, 16px form text
+  (no iOS zoom), and no horizontal scrolling on any screen.
+- Mixed-language persona quality pass: every English-with-Bangla-words
+  greeting, follow-up question, reply, goodbye, and story line was
+  audited so the persona consistently answers in English text with
+  Bangla words woven in, like the live-verified reply "ok that's a
+  take, kintu logic ache etar moddhe". Language detection is
+  unchanged: Bangla script, Banglish, English, and mixed messages
+  each keep their own style, including mid-conversation switches.
+- All 1.3.0 features remain: code-mixed replies, two-part stories in
+  English, Bangla script, Banglish and mixed styles, the
+  partner-visible Good/Mixed/Bad person label (no scores shown), and
+  the admin Pause solo fill toggle.
+- Verified live (20 checks): too-short feedback rejected, valid
+  feedback stored and visible in the admin state with unknown
+  categories normalized to other, rapid repeat submissions rate
+  limited (429), mark reviewed and delete working with a 404 on
+  unknown ids, pause still blocking solo fill with resume matching
+  the waiting visitor, a mixed-language reply containing both
+  Bangla and English words with no Bengali script, and the partner
+  health label moving from none to good after one bad rating. The
+  full mixed dialogue pool was also unit-checked line by line
+  (38 unique lines, every one blending English and Bangla words).
+  Test data rolled back from a pre-test snapshot.
+
+WHAT CHANGED IN 1.3.0
+---------------------
+- Code-mixed persona: Bangla words woven into English text (for
+  example "interesting to, aro bolo shuni please"). Messages mixing
+  Bengali words with English words now get replies in the same
+  mixed style, while pure Bangla script and pure Banglish keep
+  their own replies and mid-conversation switches still work.
+- Partner-visible health label: the paired stranger sees a simple
+  qualitative badge in the chat header, Good person, Mixed person,
+  or Bad person, derived from the same health score (70 and up is
+  good, 40 and up is mixed, below that is bad). Profiles with no
+  ratings, reports or blocks show no badge, solo-fill partners
+  never show one, and no scores, counts or report history are ever
+  shown to visitors. The badge refreshes live when you rate.
+- Admin pause for solo fill: a new Pause solo fill toggle in /admin
+  Settings, independent of the master Never leave a room empty
+  switch. While paused, no new solo-fill rooms start and visitors
+  simply keep searching for a real person; resuming lets visitors
+  who are already waiting match a fill partner right away. The
+  setting persists in saved config and portable backups.
+- Bigger dialogue in every style: expanded greetings, questions
+  and replies across English, Bangla script, Banglish and the
+  code-mixed style, plus short two-part storytelling anecdotes in
+  each style, triggered by story or day questions or occasionally
+  on their own early in a chat, always at human typing pace.
+- Verified live (15 checks): a mixed-language reply containing
+  both Bangla and English words, two-line stories in English,
+  Banglish and Bangla script, the health label moving from none
+  to good (score 96 after one bad rating) to bad (score 30 after
+  reports and a block) as seen by the partner, pause blocking
+  solo fill while searching continued, and resume matching the
+  waiting visitor. Test data rolled back from a pre-test snapshot.
+
+WHAT CHANGED IN 1.2.4
+---------------------
+- Stranger profile health, no login required: thumbs up/down rating
+  buttons in the chat header (tap again to clear, changeable any time
+  during the chat, restored on reconnect rejoin). Ratings, reports,
+  blocks, skips, real chats and sent-message counts accumulate on a
+  per-stranger device profile. Identity is keyed primarily by the
+  existing browser install id, with an IP + user-agent + language +
+  timezone fingerprint hash recorded as a secondary device signal.
+  A visitor MAC address is not visible over a network, so the install
+  id is the device proxy, and fingerprint alone never merges different
+  installs: people sharing one network stay separate records. The
+  stable profile number is the stranger number shown in chat.
+- Admin panel: new Stranger profiles section sorted worst health
+  first, with health score and label (Good, Mixed, Poor, High risk;
+  starts at 100, -4 per bad rating, -12 per report, -18 per block,
+  +2 per good rating), search by number, IP or location, plus Ban IP
+  (disconnects live clients of that profile) and Delete record
+  actions. Profiles are included in portable export/import backups.
+  Matching and everything shown to visitors are unchanged, and
+  ratings of solo-fill partners are silently ignored so no dummy
+  profiles are created.
+- Verified live (24 checks): rating acknowledge, change and rejoin
+  restore, report and block recorded on the correct profiles, health
+  math (one bad rating plus one report scores 84), late rating after
+  chat end ignored, solo-fill rating ignored, admin delete, and
+  admin ban disconnecting the live client. An early test exposed
+  fingerprint-based merging of two installs on one network; the
+  policy was changed to install-primary before shipping. Test data
+  was rolled back from a pre-test snapshot.
+
+WHAT CHANGED IN 1.2.3
+---------------------
+- Bengali persona for solo-fill rooms: a complete Bangla-script
+  conversation set (greetings, follow-up questions, keyword replies
+  for greetings, thanks and goodbyes, plus typed goodbyes) and a
+  parallel Banglish set (Bengali typed in Latin script). Bangladesh
+  area pools (Meherpur, Bangladesh, and the major divisions and
+  cities) default to Bangla script; other pools start in English.
+  Either way the persona then mirrors the visitor: Bangla script in
+  gets Bangla script out, Banglish in gets Banglish out, including
+  mid-conversation switches, and goodbyes match the language of the
+  conversation. English behavior elsewhere is unchanged.
+- Verified live (13 checks): Bangla greeting and replies in the
+  Bangladesh pool, English input answered in Bangla there, Banglish
+  mirroring in Bangladesh and world pools, Bangla-script switching
+  in the world pool, real-real matching sanity, admin settings
+  restored, and nothing revealing automation in any payload.
+
+WHAT CHANGED IN 1.2.2
+---------------------
+- Human typing pace in solo-fill rooms: replies pause to read first
+  (scaled by incoming message length, with occasional distracted
+  pauses), then type at a believable per-character speed. Measured
+  live: first greeting about 4.3 seconds after matching and a normal
+  reply about 5.0 seconds after sending, instead of near-instant
+  answers. Goodbyes are typed out as well, and no new replies are
+  scheduled once a goodbye has started.
+- Real-person handover: when a real visitor is waiting in a pool and
+  another visitor in that pool is in a solo-fill room, the fill partner
+  leaves the way a stranger would and the freed visitor is re-queued
+  instantly, so the two real people match in the same matchmaking
+  tick. Blocked pairs are skipped. The freed visitor gets a fresh
+  solo wait, so they are never instantly re-filled.
+- Verified live (17 checks): typing pace timings, handover ordering
+  (partner-left before the new real match, cross-checked partner ids,
+  same new room, working chat with sequence numbers), ordinary
+  real-real matching, admin toggle-off with settings restored, and
+  natural solo leave with nothing revealing automation.
+
+WHAT CHANGED IN 1.2.1
+---------------------
+- Re-verified live with a two-client test suite (16 checks, all passing):
+  partners matched into the same room with sequenced, in-sync delivery;
+  reconnect catch-up returning exactly the missed messages; real matches
+  staying open until a participant skips or ends; solo fill starting
+  promptly when nobody is available, conversing naturally, then leaving
+  on its own, with nothing in any payload or UI text identifying it as
+  automated; and the admin toggle fully turning solo fill off (solo
+  visitors then simply wait for a real person). No functional code
+  changes were needed: connection hardening, heartbeat tolerance,
+  tab-refocus reconnect, 400 ms pairing tick, and professional
+  non-blinking motion from v1.1.0 were confirmed in place.
+- Packaging: TWO versioned zips per the latest instruction, superseding
+  the single-zip rule of v1.1.0/v1.2.0: mpstrangers-v1.2.1-netlify.zip
+  for Netlify and mpstrangers-v1.2.1-domain.zip for a real domain.
+
+WHAT CHANGED IN 1.2.0
+---------------------
+- Added the complete Supabase upgrade package as a documented future path:
+  supabase/schema.sql (profiles, swipes_or_likes, matches, messages,
+  blocks_reports; Row Level Security on every table; avatars and chat-media
+  storage buckets with size and type limits; Realtime on messages filtered
+  by match; automatic match creation on mutual likes; server-side 18+
+  birth-date trigger) and SUPABASE-SETUP.md (zero-to-running project setup,
+  minimum frontend loop, host environment variables, Cloudflare DNS and
+  Supabase Auth redirect configuration, abuse-path and two-account
+  smoke-test checklist).
+- No functional change to the live app in 1.2.0: still fully anonymous,
+  random Chat/Dating matching, Node/WebSocket backend, JSON file store.
+  No Supabase project or keys are required by this build, the visitor
+  experience is unchanged, and this package is the documented upgrade
+  path for the triggers listed in ARCHITECTURE.md.
+- Packaging: single versioned zip, now mpstrangers-v1.2.0.zip.
+
+WHAT CHANGED IN 1.1.0
+---------------------
+- Connection and match sync hardening: faster pairing tick, heartbeat
+  tolerance for slow mobile networks, immediate reconnect on tab refocus,
+  network recovery, and visibility return, plus verified rejoin catch-up.
+- Real matches stay open until a participant chooses to end, skip, or
+  block, or the disconnect grace period expires. No timed ending.
+- Solo fill: when nobody is available a room conversation starts promptly
+  and ends the way a stranger conversation would, with natural timing.
+  Admins can turn this off anytime with the "Never leave a room empty"
+  toggle in /admin, and adjust the wait under Timing and limits.
+  Nothing in the visitor experience identifies this behavior.
+- Professional motion: removed all ping halos, ping rings, and glow
+  pulsing. Status dots are solid and calm, the matching radar uses
+  static rings with a slow sweep, typing dots breathe gently, and
+  reduced-motion support is preserved.
+- Admin panel completion: live visitors with Disconnect and Ban IP,
+  Timing and limits settings, stored chat statistics, blocked-pair
+  clearing, plus existing reports, bans, customize, Publish, and backup.
+- Chat and Dating anonymous intents with dark-glass UI.
+- Deployment: Docker + Caddy real-domain package, Netlify hardening,
+  Cloudflare Pages support, and layered architecture documentation.
+- Packaging: consolidated to a single versioned zip per release.
